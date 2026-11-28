@@ -19,20 +19,56 @@ var DEFAULTS = {
   defaultTitle: ''
 };
 
-function getConfig() {
-  return chrome.storage.sync.get(DEFAULTS).then(function (stored) {
-    return {
-      token: String(stored.token || '').trim(),
-      owner: String(stored.owner || '').trim(),
-      repo: String(stored.repo || '').trim(),
-      branch: String(stored.branch || 'main').trim() || 'main',
-      dir: String(stored.dir || '').trim(),
-      baseUrl: String(stored.baseUrl || '').trim(),
-      autoSend: stored.autoSend !== false,
-      ensurePages: stored.ensurePages !== false,
-      defaultTitle: String(stored.defaultTitle || '').trim()
-    };
+/* Values baked into the build (config.json + secret.json) act as fallbacks,
+   so the extension works out of the box. Anything saved in the options page wins. */
+var fileConfigPromise = null;
+
+function loadFileConfig() {
+  if (fileConfigPromise) return fileConfigPromise;
+  function read(name) {
+    return fetch(chrome.runtime.getURL(name), { cache: 'no-store' })
+      .then(function (response) {
+        return response.ok ? response.json() : {};
+      })
+      .catch(function () {
+        return {};
+      });
+  }
+  fileConfigPromise = Promise.all([read('config.json'), read('secret.json')]).then(function (parts) {
+    return Object.assign({}, parts[0], parts[1]);
   });
+  return fileConfigPromise;
+}
+
+async function getConfig() {
+  var stored = await chrome.storage.sync.get(DEFAULTS);
+  var file = await loadFileConfig();
+  var sources = {};
+
+  function pick(key) {
+    var fromStorage = String(stored[key] || '').trim();
+    if (fromStorage) {
+      sources[key] = 'storage';
+      return fromStorage;
+    }
+    var fromFile = String(file[key] || '').trim();
+    if (fromFile) sources[key] = 'file';
+    return fromFile;
+  }
+
+  var config = {
+    token: pick('token'),
+    owner: pick('owner'),
+    repo: pick('repo'),
+    branch: pick('branch') || 'main',
+    dir: pick('dir'),
+    baseUrl: pick('baseUrl'),
+    defaultTitle: pick('defaultTitle'),
+    autoSend: stored.autoSend !== false && file.autoSend !== false,
+    ensurePages: stored.ensurePages !== false && file.ensurePages !== false
+  };
+  Object.defineProperty(config, 'sources', { value: sources, enumerable: false });
+  return config;
 }
 
 function configProblems(config) {
@@ -235,6 +271,23 @@ chrome.runtime.onMessage.addListener(function (message, sender, sendResponse) {
       break;
     case 'test':
       job = testConnection();
+      break;
+    case 'getConfig':
+      job = getConfig().then(function (config) {
+        return {
+          ok: true,
+          owner: config.owner,
+          repo: config.repo,
+          branch: config.branch,
+          dir: config.dir,
+          baseUrl: config.baseUrl,
+          autoSend: config.autoSend,
+          ensurePages: config.ensurePages,
+          tokenSet: Boolean(config.token),
+          tokenFromFile: config.sources.token === 'file',
+          effectiveBaseUrl: pagesBaseUrl(config)
+        };
+      });
       break;
     case 'openOptions':
       job = chrome.runtime.openOptionsPage().then(function () {

@@ -4,8 +4,12 @@
   "version": "1.0.0",
   "description": "מדביק HTML כקישור חי בצ׳אט גוגל: הדף מתפרסם בגיטהאב וכל אחד רואה ממשק מלא, גם בלי התוסף.",
   "minimum_chrome_version": "102",
-  "permissions": ["storage"],
-  "host_permissions": ["https://api.github.com/*"],
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.github.com/*"
+  ],
   "background": {
     "service_worker": "background.js"
   },
@@ -15,7 +19,9 @@
         "https://chat.google.com/*",
         "https://mail.google.com/chat/*"
       ],
-      "js": ["content.js"],
+      "js": [
+        "content.js"
+      ],
       "all_frames": true,
       "run_at": "document_idle"
     }
@@ -23,5 +29,6 @@
   "options_page": "options.html",
   "action": {
     "default_title": "HTML לצ׳אט — הגדרות"
-  }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3yAmKEiPBq019dfouVlPtuKfOgzaYcuWPTr28VP2fv9L8lHei3vby1JbzDXcIO64GMohFLRg59n2LBYaceEbAdwHzPKF1BEYsUQqwdol/mYEtHo2MV+uRhz15/cgL9TmXqXrPDhL3GZuaPyLOMH3Qnh9/YuATUyEYdXiUcA5HWilJw7FrsJDPP/ypZ5fL7w9VgDy/UX4PLvOsqM/ubPNBYVmfNTeRHiYWp0Mjs37UfhsSn+FEcMTSVZQoh6sDKFi/lnF2i94vQDzcCUV9ooqiB9hXFHUvjYzWzA8SzT7edIxCaw6s1F6e+VhoCOK+LZ1GxghcjsLrc/9TCTDSrZfIQIDAQAB"
 }

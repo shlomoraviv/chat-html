@@ -101,7 +101,31 @@ function testConnection() {
     });
 }
 
-chrome.storage.sync.get(DEFAULTS).then(fillForm);
+function loadEffectiveConfig() {
+  return new Promise(function (resolve) {
+    chrome.runtime.sendMessage({ type: 'getConfig' }, function (response) {
+      resolve(response && response.ok ? response : null);
+    });
+  });
+}
+
+chrome.storage.sync.get(DEFAULTS).then(function (stored) {
+  fillForm(stored);
+  return loadEffectiveConfig();
+}).then(function (effective) {
+  if (!effective) return;
+  if (!el('owner').value) el('owner').value = effective.owner || '';
+  if (!el('repo').value) el('repo').value = effective.repo || '';
+  if (!el('branch').value) el('branch').value = effective.branch || 'main';
+  if (!el('dir').value) el('dir').value = effective.dir || '';
+  if (!el('baseUrl').value) el('baseUrl').value = effective.baseUrl || '';
+  el('autoSend').checked = effective.autoSend !== false;
+  el('ensurePages').checked = effective.ensurePages !== false;
+  if (effective.tokenSet && effective.tokenFromFile) {
+    el('token').placeholder = 'מוגדר מראש בתוסף — השאר ריק כדי להשתמש בו';
+    setStatus('התוסף כבר מוגדר ומחובר למאגר ' + effective.owner + '/' + effective.repo + '. אפשר פשוט לסגור את החלון.', 'ok');
+  }
+});
 
 el('save').addEventListener('click', function () {
   save().catch(function (error) {
