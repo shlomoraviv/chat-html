@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HTML לצ׳אט גוגל — הגדרות</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0e14;
+        --card: #11141c;
+        --line: #273044;
+        --text: #e9edf7;
+        --muted: #93a1bd;
+        --accent: #6d5bd6;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 32px 20px 64px;
+        background: radial-gradient(1200px 600px at 85% -10%, #1b1f3a 0%, var(--bg) 55%);
+        color: var(--text);
+        font-family: "Rubik", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+        line-height: 1.6;
+      }
+      main { max-width: 760px; margin: 0 auto; }
+      h1 { font-size: 24px; margin: 0 0 6px; }
+      .lead { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+      h2 { font-size: 15px; margin: 0 0 14px; }
+      .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); }
+      label.wide { grid-column: 1 / -1; }
+      input[type="text"], input[type="password"], input[type="url"] {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: #0b0e14;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+      }
+      input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(109, 91, 214, 0.2); }
+      .ltr { direction: ltr; text-align: left; font-family: ui-monospace, Consolas, monospace; }
+      .check { flex-direction: row; align-items: center; gap: 10px; color: var(--text); font-size: 13px; }
+      .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+      button {
+        border: none;
+        border-radius: 11px;
+        padding: 11px 18px;
+        font: 600 13px/1 inherit;
+        cursor: pointer;
+      }
+      button.primary { background: linear-gradient(135deg, #5b5bd6, #8b5cf6); color: #fff; }
+      button.ghost { background: #1b2231; color: #c7d2e8; border: 1px solid #2b3549; }
+      button:disabled { opacity: 0.55; cursor: progress; }
+      .status { margin: 14px 0 0; font-size: 13px; white-space: pre-wrap; min-height: 18px; }
+      .status.ok { color: #6ee7b7; }
+      .status.error { color: #f87171; }
+      .status.warn { color: #fbbf24; }
+      ol { margin: 0; padding-inline-start: 20px; color: var(--muted); font-size: 13px; }
+      ol strong { color: var(--text); }
+      code {
+        background: #0b0e14;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 1px 5px;
+        font-size: 12px;
+        direction: ltr;
+        display: inline-block;
+      }
+      a { color: #a5b4fc; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>HTML לצ׳אט גוגל</h1>
+      <p class="lead">
+        מדביק קוד HTML בחלון הצ׳אט, מפרסם אותו לדף ציבורי בגיטהאב, ומכניס את הקישור להודעה. כל מי
+        שנמצא בצ׳אט רואה ממשק מלא — גם בלי התוסף.
+      </p>
+
+      <section class="card">
+        <h2>חיבור לגיטהאב</h2>
+        <div class="grid">
+          <label>
+            <span>שם משתמש או ארגון</span>
+            <input id="owner" type="text" class="ltr" placeholder="my-user" autocomplete="off" />
+          </label>
+          <label>
+            <span>שם המאגר (Repository)</span>
+            <input id="repo" type="text" class="ltr" placeholder="chat-html" autocomplete="off" />
+          </label>
+          <label>
+            <span>ענף</span>
+            <input id="branch" type="text" class="ltr" placeholder="main" autocomplete="off" />
+          </label>
+          <label>
+            <span>תיקיית דפים (אופציונלי)</span>
+            <input id="dir" type="text" class="ltr" placeholder="chat" autocomplete="off" />
+          </label>
+          <label class="wide">
+            <span>כתובת האתר (אופציונלי — ריק = אוטומטי)</span>
+            <input id="baseUrl" type="url" class="ltr" placeholder="https://my-user.github.io/chat-html" />
+          </label>
+          <label class="wide">
+            <span>טוקן GitHub (Fine-grained, הרשאת Contents: Read and write)</span>
+            <input id="token" type="password" class="ltr" placeholder="github_pat_…" autocomplete="off" />
+          </label>
+          <label class="check wide">
+            <input id="autoSend" type="checkbox" />
+            <span>לשלוח את ההודעה אוטומטית אחרי ההדבקה</span>
+          </label>
+          <label class="check wide">
+            <input id="ensurePages" type="checkbox" />
+            <span>להפעיל GitHub Pages אוטומטית אם הוא כבוי במאגר</span>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="save" class="primary" type="button">שמור</button>
+          <button id="test" class="ghost" type="button">בדוק חיבור</button>
+        </div>
+        <p id="status" class="status" role="status"></p>
+      </section>
+
+      <section class="card">
+        <h2>הגדרה חד־פעמית</h2>
+        <ol>
+          <li>
+            פתח מאגר ציבורי חדש:
+            <a href="https://github.com/new" target="_blank" rel="noreferrer">github.com/new</a>
+            (הפעל <strong>Add a README</strong> כדי שהענף הראשי ייווצר).
+          </li>
+          <li>
+            צור טוקן:
+            <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">
+              Settings → Developer settings → Fine-grained tokens</a
+            >, בחר את המאגר הזה, והרשאות <code>Contents: Read and write</code> +
+            <code>Pages: Read and write</code>.
+          </li>
+          <li>הדבק כאן את שם המשתמש, שם המאגר והטוקן, שמור, ולחץ «בדוק חיבור».</li>
+          <li>
+            באתר גיטהאב: Settings → Pages → מקור <code>Deploy from a branch</code>, ענף
+            <code>main</code>, תיקייה <code>/ (root)</code>.
+          </li>
+        </ol>
+      </section>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>
